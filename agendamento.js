@@ -96,7 +96,15 @@
         `Oiiie, Dysla! Quero me inscrever no ${C.curso.nome}. Pode me falar das próximas turmas e do investimento?`
       );
     const p = $("#cta-curso-pagar");
-    if (p) p.href = C.curso.linkPagamento;
+    if (p) {
+      // Sem link real de pagamento, o botão fica escondido até a Dysla enviar o link.
+      if (C.curso.linkPagamento && C.curso.linkPagamento.includes("SEU-LINK")) {
+        p.hidden = true;
+      } else {
+        p.hidden = false;
+        p.href = C.curso.linkPagamento;
+      }
+    }
   }
 
   function local() {
@@ -203,9 +211,24 @@
       <dt>Nome</dt><dd>${nome}</dd>
       <dt>Sinal para confirmar</dt><dd class="destaque">${brl(s.sinal)}</dd>
     `;
-    $("#btn-pagar-sinal").href = s.linkPagamento;
-    $("#btn-pagar-sinal").textContent = `Pagar sinal (${brl(s.sinal)})`;
-    $("#pix-chave").textContent = C.pix.chave;
+    // Sem link real de pagamento, o botão fica escondido até a Dysla enviar o link.
+    // O visitante continua podendo reservar pelo WhatsApp e pagar o sinal pelo Pix.
+    const btnPagar = $("#btn-pagar-sinal");
+    if (s.linkPagamento && s.linkPagamento.includes("SEU-LINK")) {
+      btnPagar.hidden = true;
+    } else {
+      btnPagar.hidden = false;
+      btnPagar.href = s.linkPagamento;
+      btnPagar.textContent = `Pagar sinal (${brl(s.sinal)})`;
+    }
+    // Sem chave Pix real, a caixa do Pix fica escondida até a Dysla enviar a chave.
+    const pixBox = document.querySelector(".pix-caixa");
+    if (C.pix.chave === "cole-aqui-sua-chave-pix") {
+      if (pixBox) pixBox.hidden = true;
+    } else {
+      if (pixBox) pixBox.hidden = false;
+      $("#pix-chave").textContent = C.pix.chave;
+    }
     const msg = `Oiiie, Dysla Almeida! Quero reservar pelo site:
 
 Serviço: ${s.nome} (${brl(s.preco)})
